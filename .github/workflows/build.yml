@@ -11,8 +11,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build Tweak with Theos
-        uses: theos/build-action@v1
+      - name: Setup Theos
+        run: |
+          sudo apt-get update && sudo apt-get install -y fakeroot dpkg-dev curl unzip git
+          HOST="github.com"
+          git clone --recursive "https://${HOST}/theos/theos.git" ~/theos
+          curl -L "https://${HOST}/theos/sdks/archive/master.zip" -o sdks.zip
+          unzip -q sdks.zip
+          mv sdks-master/*.sdk ~/theos/sdks/
+
+      - name: Build Rootful Tweak
+        env:
+          THEOS: ${{ runner.env.HOME }}/theos
+        run: |
+          make package FINALPACKAGE=1
 
       - name: Upload DEB
         uses: actions/upload-artifact@v4
