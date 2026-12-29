@@ -1,0 +1,31 @@
+name: Build Rootful DEB
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Theos
+        run: |
+          git clone --recursive https://github.com ~/theos
+          curl -LO https://github.com
+          unzip -q master.zip
+          mv sdks-master/*.sdk ~/theos/sdks/
+
+      - name: Build Rootful Tweak
+        env:
+          THEOS: ${{ runner.env.HOME }}/theos
+        run: |
+          make package FINALPACKAGE=1
+
+      - name: Upload DEB
+        uses: actions/upload-artifact@v4
+        with:
+          name: StretchVolume-rootful-deb
+          path: packages/*.deb
