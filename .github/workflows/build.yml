@@ -11,18 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Theos
-        run: |
-          git clone --recursive https://github.com ~/theos
-          curl -LO https://github.com
-          unzip -q master.zip
-          mv sdks-master/*.sdk ~/theos/sdks/
-
-      - name: Build Rootful Tweak
-        env:
-          THEOS: ${{ runner.env.HOME }}/theos
-        run: |
-          make package FINALPACKAGE=1
+      - name: Build Tweak with Theos
+        uses: theos/build-action@v1
 
       - name: Upload DEB
         uses: actions/upload-artifact@v4
